@@ -35,7 +35,7 @@ impl<'a> ScopedTask<'a> for Enc {
   fn compute(&mut self) -> Result<Self::Output> {
     let data: &[u8] = match self.data {
       Either::A(ref b) => b.as_bytes(),
-      Either::B(ref s) => s.as_ref(),
+      Either::B(ref s) => s,
     };
     Ok(compress_prepend_size(data))
   }
@@ -57,7 +57,7 @@ impl<'a> ScopedTask<'a> for Dec {
   fn compute(&mut self) -> Result<Self::Output> {
     let data: &[u8] = match self.data {
       Either::A(ref b) => b.as_bytes(),
-      Either::B(ref s) => s.as_ref(),
+      Either::B(ref s) => s,
     };
     decompress_size_prepended(data).map_err(|e| Error::new(Status::GenericFailure, format!("{e}")))
   }
@@ -80,12 +80,12 @@ impl<'a> ScopedTask<'a> for EncDict {
   fn compute(&mut self) -> Result<Self::Output> {
     let data: &[u8] = match self.data {
       Either::A(ref b) => b.as_bytes(),
-      Either::B(ref s) => s.as_ref(),
+      Either::B(ref s) => s,
     };
 
     let dict: &[u8] = match self.dict {
       Either::A(ref b) => b.as_bytes(),
-      Either::B(ref s) => s.as_ref(),
+      Either::B(ref s) => s,
     };
 
     Ok(compress_prepend_size_with_dict(data, dict))
@@ -109,12 +109,12 @@ impl<'a> ScopedTask<'a> for DecDict {
   fn compute(&mut self) -> Result<Self::Output> {
     let data: &[u8] = match self.data {
       Either::A(ref b) => b.as_bytes(),
-      Either::B(ref s) => s.as_ref(),
+      Either::B(ref s) => s,
     };
 
     let dict: &[u8] = match self.dict {
       Either::A(ref b) => b.as_bytes(),
-      Either::B(ref s) => s.as_ref(),
+      Either::B(ref s) => s,
     };
 
     decompress_size_prepended_with_dict(data, dict)
@@ -138,7 +138,7 @@ impl<'a> ScopedTask<'a> for FrameDec {
   fn compute(&mut self) -> Result<Self::Output> {
     let data: &[u8] = match self.data {
       Either::A(ref b) => b.as_bytes(),
-      Either::B(ref s) => s.as_ref(),
+      Either::B(ref s) => s,
     };
 
     let mut buf = vec![];
@@ -166,7 +166,7 @@ impl<'a> ScopedTask<'a> for FrameEnc {
   fn compute(&mut self) -> Result<Self::Output> {
     let data: &[u8] = match self.data {
       Either::A(ref b) => b.as_bytes(),
-      Either::B(ref s) => s.as_ref(),
+      Either::B(ref s) => s,
     };
 
     let mut buffer = vec![];
@@ -225,11 +225,11 @@ fn uncompress_sync<'a>(
     return decompress_size_prepended_with_dict(
       match data {
         Either::A(ref s) => s.as_bytes(),
-        Either::B(ref b) => b.as_ref(),
+        Either::B(b) => b,
       },
       match v {
         Either::A(ref s) => s.as_bytes(),
-        Either::B(ref b) => b.as_ref(),
+        Either::B(b) => b,
       },
     )
     .map_err(|e| Error::new(napi::Status::GenericFailure, format!("{e}")))
@@ -237,7 +237,7 @@ fn uncompress_sync<'a>(
   }
   decompress_size_prepended(match data {
     Either::A(ref s) => s.as_bytes(),
-    Either::B(ref b) => b.as_ref(),
+    Either::B(b) => b,
   })
   .map_err(|e| Error::new(napi::Status::GenericFailure, format!("{e}")))
   .and_then(|d| BufferSlice::copy_from(&env, d))
@@ -252,12 +252,12 @@ fn compress_sync(
     return Ok(
       compress_prepend_size_with_dict(
         match data {
-          Either::A(ref b) => b.as_bytes(),
-          Either::B(ref s) => s.as_ref(),
+          Either::A(ref s) => s.as_bytes(),
+          Either::B(ref b) => b,
         },
         match v {
-          Either::A(ref b) => b.as_bytes(),
-          Either::B(ref s) => s.as_ref(),
+          Either::A(ref s) => s.as_bytes(),
+          Either::B(ref b) => b,
         },
       )
       .into(),
@@ -265,8 +265,8 @@ fn compress_sync(
   }
   Ok(
     compress_prepend_size(match data {
-      Either::A(ref b) => b.as_bytes(),
-      Either::B(ref s) => s.as_ref(),
+      Either::A(ref s) => s.as_bytes(),
+      Either::B(ref b) => b,
     })
     .into(),
   )
@@ -288,7 +288,7 @@ fn decompress_frame(data: Either<String, Uint8Array>) -> Result<AsyncTask<FrameD
 fn compress_frame_sync(data: Either<String, Buffer>) -> Result<Buffer> {
   let data_bytes: &[u8] = match data {
     Either::A(ref s) => s.as_bytes(),
-    Either::B(ref b) => b.as_ref(),
+    Either::B(ref b) => b,
   };
 
   let mut buffer = vec![];
@@ -307,7 +307,7 @@ fn compress_frame_sync(data: Either<String, Buffer>) -> Result<Buffer> {
 fn decompress_frame_sync(data: Either<String, Buffer>) -> Result<Buffer> {
   let data_bytes: &[u8] = match data {
     Either::A(ref s) => s.as_bytes(),
-    Either::B(ref b) => b.as_ref(),
+    Either::B(ref b) => b,
   };
 
   let mut decoder = FrameDecoder::new(data_bytes);
